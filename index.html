@@ -18,23 +18,21 @@
             const apiBase = "https://pokeapi.co/api/v2";
 
             const datalist = document.getElementById("pokemon-list");
-            // datalist.appendChild(new Option("Test 2"));
 
             let i = 0;
             var url = new URL(`${apiBase}/pokemon-species`);
             while (true) {
                 const response = await fetch(url);
-                alert(`request ${url}`);
-                alert(`status ${response.status}`);
-                alert(`text ${await response.text()}`)
+                // alert(`request ${url}`);
+                // alert(`status ${response.status}`);
                 const json = await response.json();
-                alert(`json ${url}`);
+                // alert(`json ${url}`);
                 url = new URL(json.next);
                 json.results.forEach(species => {
                     i++;
                     datalist.appendChild(new Option(`${species.name} (${i})`));
                 });
-                alert(`appended ${url}`);
+                // alert(`appended ${url}`);
             }
         } catch (e) {
             alert(e.message);
