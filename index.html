@@ -8,15 +8,24 @@
         <input list="pokemon-list" name="pokemon" id="pokemon">
 
         <datalist id="pokemon-list">
-            <option value="Test...">
         </datalist>
 
         <button type="submit">Search</button>
     </form>
 
     <script type="text/javascript">
+        const apiBase = "https://raw.githubusercontent.com/PokeAPI/api-data/refs/heads/master/data/api/v2";
+
         const datalist = document.getElementById("pokemon-list");
-        datalist.appendChild(new Option("Test 2"));
+        // datalist.appendChild(new Option("Test 2"));
+
+        for (let i = 1; ; i++) {
+            const url = new URL(`${apiBase}/pokemon-species/${i}/index.json`);
+            const request = new Request(url);
+            request.json().then((species) => {
+                datalist.appendChild(new Option(`${species.name} (${i})`));
+            });
+        }
     </script>
 </body>
 
