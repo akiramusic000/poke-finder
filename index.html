@@ -23,13 +23,14 @@
             let i = 0;
             var url = new URL(`${apiBase}/pokemon-species`);
             while (true) {
-                const request = new Request(url);
+                const response = await fetch(url);
                 alert(`request ${url}`);
-                alert(`text ${await request.text()}`)
-                const response = await request.json();
+                alert(`status ${response.status}`);
+                alert(`text ${await response.text()}`)
+                const json = await response.json();
                 alert(`json ${url}`);
-                url = new URL(response.next);
-                response.results.forEach(species => {
+                url = new URL(json.next);
+                json.results.forEach(species => {
                     i++;
                     datalist.appendChild(new Option(`${species.name} (${i})`));
                 });
