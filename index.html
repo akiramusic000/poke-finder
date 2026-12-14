@@ -14,21 +14,25 @@
     </form>
 
     <script type="module">
-        const apiBase = "https://pokeapi.co/api/v2";
+        try {
+            const apiBase = "https://pokeapi.co/api/v2";
 
-        const datalist = document.getElementById("pokemon-list");
-        // datalist.appendChild(new Option("Test 2"));
+            const datalist = document.getElementById("pokemon-list");
+            // datalist.appendChild(new Option("Test 2"));
 
-        let i = 0;
-        var url = new URL(`${apiBase}/pokemon-species`);
-        while (true) {
-            const request = new Request(url);
-            const response = await request.json();
-            url = new URL(response.next);
-            response.results.forEach(species => {
-                datalist.appendChild(new Option(`${species.name} (${i})`));
-            });
-            i++;
+            let i = 0;
+            var url = new URL(`${apiBase}/pokemon-species`);
+            while (true) {
+                const request = new Request(url);
+                const response = await request.json();
+                url = new URL(response.next);
+                response.results.forEach(species => {
+                    datalist.appendChild(new Option(`${species.name} (${i})`));
+                });
+                i++;
+            }
+        } catch (e) {
+            alert(e);
         }
     </script>
 </body>
