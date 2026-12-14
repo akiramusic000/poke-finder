@@ -1,13 +1,6 @@
 <!DOCTYPE html>
 <html>
 
-<head>
-    <script>
-        const datalist = document.getElementById("pokemon-list");
-        datalist.appendChild(new Option(null, "Test 2"));
-    </script>
-</head>
-
 <body>
     <form action="response.html" method="GET">
         <label for="pokemon">Pokemon:</label>
@@ -20,6 +13,11 @@
 
         <button type="submit">Search</button>
     </form>
+
+    <script type="text/javascript">
+        const datalist = document.getElementById("pokemon-list");
+        datalist.appendChild(new Option(null, "Test 2"));
+    </script>
 </body>
 
 </html>
