@@ -25,7 +25,9 @@
             while (true) {
                 const request = new Request(url);
                 alert(`request ${url}`);
+                alert(`text ${await request.text()}`)
                 const response = await request.json();
+                alert(`json ${url}`);
                 url = new URL(response.next);
                 response.results.forEach(species => {
                     i++;
