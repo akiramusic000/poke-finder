@@ -10,11 +10,30 @@ const File = Io.File;
 
 const api_base = "https://pokeapi.co/api/v2/";
 const pokemon_species = "pokemon-species/";
+const pokemon_form = "pokemon-form/";
 const english = 8;
 
 pub const Species = struct {
+    varieties: []SpeciesVariety,
     names: []const NameEntry,
 };
+
+pub const SpeciesVariety = struct {
+    pokemon: Result,
+};
+
+pub const Pokemon = struct {
+    id: u32,
+    forms: []Result,
+};
+
+pub const Form = struct {
+    names: []const NameEntry,
+    form_name: []const u8,
+    sprites: Sprites,
+};
+
+pub const Sprites = struct {};
 
 pub const NameEntry = struct {
     name: []const u8,
@@ -82,7 +101,26 @@ pub fn main(init: std.process.Init) !void {
             const species, const species_arena = try request(Species, result.url, gpa, &client);
             defer species_arena.deinit();
 
-            try out.append(gpa, try global_arena.dupe(u8, species.names[english].name));
+            for (species.varieties) |variety| {
+                const pokemon, const pokemon_arena = try request(Pokemon, variety.pokemon.url, gpa, &client);
+                defer pokemon_arena.deinit();
+
+                for (pokemon.forms) |form_result| {
+                    const form, const form_arena = try request(Form, form_result.url, gpa, &client);
+                    defer form_arena.deinit();
+
+                    const name = if (form.names.len > english)
+                        form.names[english].name
+                    else
+                        species.names[english].name;
+
+                    const form_id = form.form_name;
+
+                    const entry = try global_arena.print("{s} ({}{s}{s})", .{ name, pokemon.id, if (form_id.len == 0) "" else "-", form_id });
+
+                    try out.append(gpa, entry);
+                }
+            }
         }
 
         gpa.free(url);
