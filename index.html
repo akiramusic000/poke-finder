@@ -21,7 +21,7 @@
             const pokemon = await out.json();
 
             pokemon.forEach((name, i) => {
-                datalist.appendChild(new Option(`${name} (${i})`));
+                datalist.appendChild(new Option(`${name} (${i + 1})`));
             });
         } catch (e) {
             alert(e);
