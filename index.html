@@ -18,7 +18,7 @@
             const datalist = document.getElementById("pokemon-list");
 
             const out = await fetch("out.json");
-            const pokemon = out.json();
+            const pokemon = await out.json();
 
             pokemon.forEach((name, i) => {
                 datalist.appendChild(new Option(`${name} (${i})`));
