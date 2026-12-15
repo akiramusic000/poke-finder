@@ -7,7 +7,7 @@
             const url = URL.parse(document.URL);
             const pokemon = url.searchParams.get("pokemon");
 
-            const split = pokemon.split();
+            const split = pokemon.split(" ");
             const paren = split[split.length - 1];
 
             const number = paren.substring(1, paren.length - 1);
