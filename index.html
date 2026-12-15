@@ -5,23 +5,20 @@
     <form action="response.html" method="GET">
         <label for="pokemon">Pokemon:</label>
 
-        <select list="pokemon-list" name="pokemon" id="pokemon"></select>
-
-        <datalist id="pokemon-list">
-        </datalist>
+        <select name="pokemon" id="pokemon"></select>
 
         <button type="submit">Search</button>
     </form>
 
     <script type="module">
         try {
-            const datalist = document.getElementById("pokemon-list");
+            const select = document.getElementById("pokemon");
 
             const out = await fetch("out.json");
             const pokemon = await out.json();
 
             pokemon.forEach((name, i) => {
-                datalist.appendChild(new Option(`${name} (${i + 1})`));
+                select.appendChild(new Option(`${name} (${i + 1})`));
             });
         } catch (e) {
             alert(e);
