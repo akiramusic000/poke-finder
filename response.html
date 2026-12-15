@@ -11,7 +11,7 @@
         const number = paren.substring(1, paren.length - 1);
 
         const img = new HTMLImageElement();
-        img.setAttribute("href", `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${number}.png`);
+        img.setAttribute("src", `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${number}.png`);
 
         const body = document.getElementById("body");
         body.appendChild(img);
