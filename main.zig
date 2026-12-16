@@ -7,11 +7,13 @@ const json = std.json;
 const Allocator = std.mem.Allocator;
 const ArrayList = std.ArrayList;
 const File = Io.File;
+const Thread = std.Thread;
 
 const api_base = "https://pokeapi.co/api/v2/";
 const pokemon_species = "pokemon-species/";
 const pokemon_form = "pokemon-form/";
-const english = 8;
+const english = "en";
+const retry_limit = 3;
 
 pub const Species = struct {
     varieties: []SpeciesVariety,
@@ -29,6 +31,7 @@ pub const Pokemon = struct {
 
 pub const Form = struct {
     names: []const NameEntry,
+    is_default: bool,
     form_name: []const u8,
     sprites: Sprites,
 };
@@ -36,6 +39,11 @@ pub const Form = struct {
 pub const Sprites = struct {};
 
 pub const NameEntry = struct {
+    name: []const u8,
+    language: Lang,
+};
+
+pub const Lang = struct {
     name: []const u8,
 };
 
@@ -57,10 +65,20 @@ pub fn request(comptime T: type, url: []const u8, gpa: Allocator, client: *http.
 
     std.debug.print("{s}\n", .{url});
 
-    const response = try client.fetch(.{
-        .location = .{ .url = url },
-        .response_writer = &writer.writer,
-    });
+    var retry: usize = 0;
+    const response = while (true) {
+        if (retry >= retry_limit) return error.RetryLimitExceeded;
+
+        if (client.fetch(.{
+            .location = .{ .url = url },
+            .response_writer = &writer.writer,
+        })) |response| {
+            break response;
+        } else |e| {
+            retry += 1;
+            std.debug.print("Retry {} ({})\n", .{ retry, e });
+        }
+    };
 
     const orig = try writer.toOwnedSlice();
     const data = try arena.dupe(u8, orig);
@@ -74,6 +92,16 @@ pub fn request(comptime T: type, url: []const u8, gpa: Allocator, client: *http.
     return .{ try json.parseFromSliceLeaky(T, arena, data, .{
         .ignore_unknown_fields = true,
     }), arena_parent };
+}
+
+pub fn findName(names: []const NameEntry, lang: []const u8) ?[]const u8 {
+    for (names) |name| {
+        if (std.mem.eql(u8, name.language.name, lang)) {
+            return name.name;
+        }
+    }
+
+    return null;
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -109,12 +137,9 @@ pub fn main(init: std.process.Init) !void {
                     const form, const form_arena = try request(Form, form_result.url, gpa, &client);
                     defer form_arena.deinit();
 
-                    const name = if (form.names.len > english)
-                        form.names[english].name
-                    else
-                        species.names[english].name;
+                    const name = findName(form.names, english) orelse findName(species.names, english).?;
 
-                    const form_id = form.form_name;
+                    const form_id = if (pokemon.forms.len == 1 or form.is_default) "" else form.form_name;
 
                     const entry = try global_arena.print("{s} ({}{s}{s})", .{ name, pokemon.id, if (form_id.len == 0) "" else "-", form_id });
 

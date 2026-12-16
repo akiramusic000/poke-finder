@@ -19,8 +19,8 @@
             const out = await fetch("out.json");
             const pokemon = await out.json();
 
-            pokemon.forEach((name, i) => {
-                select.appendChild(new Option(`${name} (${i + 1})`));
+            pokemon.forEach((name) => {
+                select.appendChild(new Option(`${name}`));
             });
         } catch (e) {
             alert(e);
