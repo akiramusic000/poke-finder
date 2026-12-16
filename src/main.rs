@@ -11,6 +11,7 @@ const ENGLISH: &str = "en";
 
 #[derive(Deserialize)]
 pub struct Form {
+    form_names: Vec<NameEntry>,
     names: Vec<NameEntry>,
     is_default: bool,
     form_name: String,
@@ -89,8 +90,17 @@ async fn main() -> Result<()> {
                     let form = response.json::<Form>().await?;
 
                     let name = find_name(&form.names, ENGLISH)
-                        .or_else(|| find_name(&species.names, ENGLISH))
-                        .unwrap();
+                        .map(str::to_string)
+                        .unwrap_or_else(|| {
+                            let species_name = find_name(&species.names, ENGLISH).unwrap();
+                            let form_name = find_name(&form.form_names, ENGLISH);
+
+                            if let Some(name) = form_name {
+                                format!("{species_name} {name}")
+                            } else {
+                                species_name.to_string()
+                            }
+                        });
                     let form_name =
                         (pokemon.forms.len() != 1 && !form.is_default).then_some(form.form_name);
 
